@@ -1,0 +1,94 @@
+---
+title: "GenMagic | Tools"
+description: "Add GenMagic pay-as-you-go AI video, image, SVG vector, background removal, speech, and music generation tools across 480+ models to Mastra agents."
+packages:
+  - "@mastra/core"
+  - "mastra-genmagic"
+---
+
+# GenMagic
+
+[GenMagic](https://genmagic.co) provides one OpenAI-compatible API and pay-as-you-go balance for 480+ AI media models, including video (Veo 3.1, Seedance 2.6, Meta Muse Video 2, HappyWan, Wan 3.0, Hailuo 3, Runway), images and editable SVGs (Nano Banana 3, FLUX 3.1, GPT Image 2.6, Seedream 5.5, Recraft V4.1 Vector), background removal, text-to-speech voiceovers, and Google Lyria 4 music.
+
+The [`mastra-genmagic`](https://www.npmjs.com/package/mastra-genmagic) package wraps GenMagic's endpoints as ready-to-use Mastra tools with structured schemas, automatic async polling for video and batch jobs, and per-call cost metadata.
+
+## Prerequisites
+
+- Node.js `v22.13.0` or later installed
+- A GenMagic API key (create one at [genmagic.co/get-api-key](https://genmagic.co/get-api-key))
+- An existing Mastra project. Follow [Get started](/docs) to create one.
+
+## Installation
+
+Install `mastra-genmagic`:
+
+```sh npm2yarn
+npm install mastra-genmagic
+```
+
+Add your API key to `.env`:
+
+```bash title=".env"
+GENMAGIC_API_KEY=gm_live_your_api_key
+```
+
+## Quick start
+
+Call `createGenMagicMastraTools()` to get the full media toolset with shared configuration:
+
+```typescript title="src/mastra/tools/genmagic.ts"
+import { createGenMagicMastraTools } from 'mastra-genmagic'
+
+export const genmagicTools = createGenMagicMastraTools({
+  apiKey: process.env.GENMAGIC_API_KEY,
+})
+```
+
+Available tools in the returned toolset:
+
+| Tool | Description |
+| --- | --- |
+| `genmagicGenerateVideo` | Generate AI video clips (Veo 3.1, Seedance 2.6, Wan 3.0, HappyWan, Muse Video 2, Runway) with optional audio and reference images |
+| `genmagicGenerateImage` | Generate images or editable SVG vectors (Nano Banana 3, FLUX 3.1, GPT Image 2.6, Recraft V4.1) |
+| `genmagicRemoveBackground` | Remove image backgrounds with transparent PNG output |
+| `genmagicGenerateSpeech` | Generate natural text-to-speech voiceovers |
+| `genmagicGenerateMusic` | Generate songs and backing tracks with Google Lyria 4 and Lyria 3 |
+| `genmagicListModels` | List live served models and per-unit prices |
+| `genmagicGetUsage` | Inspect recent API usage and remaining credit balance |
+| `genmagicCreateBatch` | Submit up to 100 video or image generations in one batch |
+| `genmagicGetBatch` | Poll status and outputs of a batch job |
+
+## Agent example
+
+Pass the toolset directly into a Mastra `Agent`:
+
+```typescript title="src/mastra/agents/media-producer.ts"
+import { Agent } from '@mastra/core/agent'
+import { createGenMagicMastraTools } from 'mastra-genmagic'
+
+export const mediaProducerAgent = new Agent({
+  id: 'media-producer-agent',
+  name: 'Media Producer Agent',
+  model: '__ROUTER_ANTHROPIC_MODEL_SONNET__',
+  instructions:
+    'You produce marketing visuals, product cutouts, voiceovers, music, and short video clips using GenMagic tools. Check available models and prices when the user does not specify a model.',
+  tools: createGenMagicMastraTools({
+    apiKey: process.env.GENMAGIC_API_KEY,
+  }),
+})
+```
+
+Register the agent on your Mastra instance:
+
+```typescript title="src/mastra/index.ts"
+import { Mastra } from '@mastra/core'
+import { mediaProducerAgent } from './agents/media-producer'
+
+export const mastra = new Mastra({
+  agents: { mediaProducerAgent },
+})
+```
+
+## Using via MCP
+
+GenMagic also exposes a remote Streamable HTTP MCP server at `https://genmagic.co/api/mcp` (Bearer token) and `https://genmagic.co/api/mcp/connect` (OAuth 2.1 with PKCE), or via stdio with `npx -y genmagic-mcp`. See [genmagic.co/mcp](https://genmagic.co/mcp) and [genmagic.co/developers](https://genmagic.co/developers) for full parameter and pricing documentation.
