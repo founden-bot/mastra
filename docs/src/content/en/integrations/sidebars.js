@@ -812,6 +812,12 @@ const sidebars = {
         },
         {
           type: 'doc',
+          id: 'tools/genmagic',
+          label: 'GenMagic',
+          customProps: { icon: '/img/integrations/genmagic.svg' },
+        },
+        {
+          type: 'doc',
           id: 'browsers/mastra-platform',
           label: 'Mastra Platform',
           customProps: { icon: '/img/integrations/mastra.svg', customCSS: 'dark:invert' },
